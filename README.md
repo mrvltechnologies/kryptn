@@ -26,9 +26,9 @@ Requirements:
   - macOS: `xcode-select --install` and `brew install cmake`;
   - Debian/Ubuntu: `sudo apt install build-essential cmake`;
   - Fedora: `sudo dnf install gcc gcc-c++ cmake`;
-  - Windows: Visual Studio Build Tools (C++ workload) and CMake. Windows is not yet verified.
+  - Windows: Visual Studio Build Tools (C++ workload) and CMake. Windows is experimental: persistent and fenced verifiers currently refuse to open there (see [LIMITATIONS](docs/LIMITATIONS.md)).
 
-CI runs the full onboarding check on Ubuntu and macOS (`.github/workflows/rust.yml`); Windows is experimental. Run `tools/verify_onboarding.sh` to check your own machine.
+CI runs the full onboarding check on Ubuntu (x86_64) and macOS (arm64) (`.github/workflows/rust.yml`); Windows is experimental and currently fails the persistence tests. Run `tools/verify_onboarding.sh` to check your own machine.
 
 ```sh
 cargo test --workspace --locked                               # full test suite

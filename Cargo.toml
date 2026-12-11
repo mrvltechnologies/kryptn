@@ -9,7 +9,6 @@ publish = false            # crates.io upload not yet performed; see RELEASING n
 license = "Apache-2.0"
 authors = ["MRVL Technologies Ltd"]
 repository = "https://github.com/mrvltechnologies/kryptn"
-homepage = "https://github.com/mrvltechnologies/kryptn"
 keywords = ["authorization", "capabilities", "delegation", "ed25519", "security"]
 categories = ["authentication", "cryptography"]
 
