@@ -1,0 +1,689 @@
+{
+ "suite": "approval_binding",
+ "kind": "resource",
+ "description": "Intent-bound approvals (distinct registry domains) and request binding",
+ "encoding_caveat": "TEMPORARY-ENCODING CAVEAT: these vectors describe scenarios symbolically (keys by label, capabilities by field values); they contain no wire bytes. The behaviours pinned are those of the current stand-in encoding (enc.rs) and hash-chain log (log.rs) and WILL be revised when the provisional deterministic CBOR/COSE encoding and C2SP/RFC 9162 proofs replace them after specialist review. Passing them is not a security claim.",
+ "vectors": [
+  {
+   "id": "APR-P01",
+   "desc": "approvals from two distinct registry domains",
+   "polarity": "positive",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "pay",
+      "read",
+      "write"
+     ],
+     "prefix": "acct/",
+     "budget": 100,
+     "not_after": 1000
+    },
+    {
+     "issuer": "alice",
+     "subject": "bot",
+     "ops": [
+      "pay",
+      "read"
+     ],
+     "prefix": "acct/7/",
+     "budget": 30,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "pay",
+      "resource": "acct/7/x",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "ok",
+     "approvals": [
+      "w0",
+      "w1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "APR-P02",
+   "desc": "operation that needs no approval is accepted without any",
+   "polarity": "positive",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "pay",
+      "read",
+      "write"
+     ],
+     "prefix": "acct/",
+     "budget": 100,
+     "not_after": 1000
+    },
+    {
+     "issuer": "alice",
+     "subject": "bot",
+     "ops": [
+      "pay",
+      "read"
+     ],
+     "prefix": "acct/7/",
+     "budget": 30,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/7/x",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "ok"
+    }
+   ]
+  },
+  {
+   "id": "APR-N01",
+   "desc": "two witnesses in the same registry domain",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "pay",
+      "read",
+      "write"
+     ],
+     "prefix": "acct/",
+     "budget": 100,
+     "not_after": 1000
+    },
+    {
+     "issuer": "alice",
+     "subject": "bot",
+     "ops": [
+      "pay",
+      "read"
+     ],
+     "prefix": "acct/7/",
+     "budget": 30,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "pay",
+      "resource": "acct/7/x",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "ApprovalQuorumNotMet",
+     "approvals": [
+      "w0",
+      "w2"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "APR-N02",
+   "desc": "same witness twice",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "pay",
+      "read",
+      "write"
+     ],
+     "prefix": "acct/",
+     "budget": 100,
+     "not_after": 1000
+    },
+    {
+     "issuer": "alice",
+     "subject": "bot",
+     "ops": [
+      "pay",
+      "read"
+     ],
+     "prefix": "acct/7/",
+     "budget": 30,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "pay",
+      "resource": "acct/7/x",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "ApprovalQuorumNotMet",
+     "approvals": [
+      "w0",
+      "w0"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "APR-N03",
+   "desc": "approvals signed over a different amount",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "pay",
+      "read",
+      "write"
+     ],
+     "prefix": "acct/",
+     "budget": 100,
+     "not_after": 1000
+    },
+    {
+     "issuer": "alice",
+     "subject": "bot",
+     "ops": [
+      "pay",
+      "read"
+     ],
+     "prefix": "acct/7/",
+     "budget": 30,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "pay",
+      "resource": "acct/7/x",
+      "amount": 5,
+      "nonce": 1
+     },
+     "expect": "ApprovalQuorumNotMet",
+     "approvals": [
+      "w0",
+      "w1"
+     ],
+     "approvals_for": {
+      "amount": 4
+     }
+    }
+   ]
+  },
+  {
+   "id": "APR-N04",
+   "desc": "approvals signed over a different resource",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "pay",
+      "read",
+      "write"
+     ],
+     "prefix": "acct/",
+     "budget": 100,
+     "not_after": 1000
+    },
+    {
+     "issuer": "alice",
+     "subject": "bot",
+     "ops": [
+      "pay",
+      "read"
+     ],
+     "prefix": "acct/7/",
+     "budget": 30,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "pay",
+      "resource": "acct/7/x",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "ApprovalQuorumNotMet",
+     "approvals": [
+      "w0",
+      "w1"
+     ],
+     "approvals_for": {
+      "resource": "acct/7/y"
+     }
+    }
+   ]
+  },
+  {
+   "id": "APR-N05",
+   "desc": "approvals signed over a different nonce",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "pay",
+      "read",
+      "write"
+     ],
+     "prefix": "acct/",
+     "budget": 100,
+     "not_after": 1000
+    },
+    {
+     "issuer": "alice",
+     "subject": "bot",
+     "ops": [
+      "pay",
+      "read"
+     ],
+     "prefix": "acct/7/",
+     "budget": 30,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "pay",
+      "resource": "acct/7/x",
+      "amount": 1,
+      "nonce": 5
+     },
+     "expect": "ApprovalQuorumNotMet",
+     "approvals": [
+      "w0",
+      "w1"
+     ],
+     "approvals_for": {
+      "nonce": 6
+     }
+    }
+   ]
+  },
+  {
+   "id": "APR-N06",
+   "desc": "approvals signed for a different audience",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "pay",
+      "read",
+      "write"
+     ],
+     "prefix": "acct/",
+     "budget": 100,
+     "not_after": 1000
+    },
+    {
+     "issuer": "alice",
+     "subject": "bot",
+     "ops": [
+      "pay",
+      "read"
+     ],
+     "prefix": "acct/7/",
+     "budget": 30,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "pay",
+      "resource": "acct/7/x",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "ApprovalQuorumNotMet",
+     "approvals": [
+      "w0",
+      "w1"
+     ],
+     "approvals_for": {
+      "audience": "resource-B"
+     }
+    }
+   ]
+  },
+  {
+   "id": "APR-N07",
+   "desc": "approvals signed for a different policy version",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "pay",
+      "read",
+      "write"
+     ],
+     "prefix": "acct/",
+     "budget": 100,
+     "not_after": 1000
+    },
+    {
+     "issuer": "alice",
+     "subject": "bot",
+     "ops": [
+      "pay",
+      "read"
+     ],
+     "prefix": "acct/7/",
+     "budget": 30,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "pay",
+      "resource": "acct/7/x",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "ApprovalQuorumNotMet",
+     "approvals": [
+      "w0",
+      "w1"
+     ],
+     "approvals_for": {
+      "policy_version": 2
+     }
+    }
+   ]
+  },
+  {
+   "id": "APR-N08",
+   "desc": "approvals signed for a different operation",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "pay",
+      "write"
+     ],
+     "prefix": "acct/",
+     "budget": 100,
+     "not_after": 1000
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "pay",
+      "resource": "acct/7/x",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "ApprovalQuorumNotMet",
+     "approvals": [
+      "w0",
+      "w1"
+     ],
+     "approvals_for": {
+      "op": "write"
+     }
+    }
+   ]
+  },
+  {
+   "id": "APR-N09",
+   "desc": "validly signed approvals from unregistered witnesses",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "pay",
+      "read",
+      "write"
+     ],
+     "prefix": "acct/",
+     "budget": 100,
+     "not_after": 1000
+    },
+    {
+     "issuer": "alice",
+     "subject": "bot",
+     "ops": [
+      "pay",
+      "read"
+     ],
+     "prefix": "acct/7/",
+     "budget": 30,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "pay",
+      "resource": "acct/7/x",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "ApprovalQuorumNotMet",
+     "approvals": [
+      "rogue1",
+      "rogue2"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "APR-N10",
+   "desc": "three approvals but only two registry domains with K=3",
+   "polarity": "negative",
+   "config": {
+    "quorum_domains": 3
+   },
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "pay",
+      "read",
+      "write"
+     ],
+     "prefix": "acct/",
+     "budget": 100,
+     "not_after": 1000
+    },
+    {
+     "issuer": "alice",
+     "subject": "bot",
+     "ops": [
+      "pay",
+      "read"
+     ],
+     "prefix": "acct/7/",
+     "budget": 30,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "pay",
+      "resource": "acct/7/x",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "ApprovalQuorumNotMet",
+     "approvals": [
+      "w0",
+      "w1",
+      "w2"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "APR-N11",
+   "desc": "unregistered witness cannot satisfy K=1",
+   "polarity": "negative",
+   "config": {
+    "quorum_domains": 1
+   },
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "pay",
+      "read",
+      "write"
+     ],
+     "prefix": "acct/",
+     "budget": 100,
+     "not_after": 1000
+    },
+    {
+     "issuer": "alice",
+     "subject": "bot",
+     "ops": [
+      "pay",
+      "read"
+     ],
+     "prefix": "acct/7/",
+     "budget": 30,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "pay",
+      "resource": "acct/7/x",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "ApprovalQuorumNotMet",
+     "approvals": [
+      "rogue1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "APR-N12",
+   "desc": "request signature made for audience B replayed at audience A (no approvals involved)",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "pay",
+      "read",
+      "write"
+     ],
+     "prefix": "acct/",
+     "budget": 100,
+     "not_after": 1000
+    },
+    {
+     "issuer": "alice",
+     "subject": "bot",
+     "ops": [
+      "pay",
+      "read"
+     ],
+     "prefix": "acct/7/",
+     "budget": 30,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/7/x",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "BadSignature",
+     "request_signed_for": {
+      "audience": "resource-B"
+     }
+    }
+   ]
+  },
+  {
+   "id": "APR-N13",
+   "desc": "request signature made for another amount",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "pay",
+      "read",
+      "write"
+     ],
+     "prefix": "acct/",
+     "budget": 100,
+     "not_after": 1000
+    },
+    {
+     "issuer": "alice",
+     "subject": "bot",
+     "ops": [
+      "pay",
+      "read"
+     ],
+     "prefix": "acct/7/",
+     "budget": 30,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/7/x",
+      "amount": 5,
+      "nonce": 1
+     },
+     "expect": "BadSignature",
+     "request_signed_for": {
+      "amount": 4
+     }
+    }
+   ]
+  }
+ ]
+}

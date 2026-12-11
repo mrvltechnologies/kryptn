@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = ["crates/kryptn-core", "crates/kryptn-sdk", "crates/kryptn-cli"]
+
+[workspace.package]
+version = "0.1.0-alpha.1"
+edition = "2021"
+publish = false            # crates.io upload not yet performed; see RELEASING notes in CHANGELOG
+license = "Apache-2.0"
+authors = ["MRVL Technologies Ltd"]
+repository = "https://github.com/mrvltechnologies/kryptn"
+homepage = "https://github.com/mrvltechnologies/kryptn"
+keywords = ["authorization", "capabilities", "delegation", "ed25519", "security"]
+categories = ["authentication", "cryptography"]
+
+[profile.release]
+overflow-checks = true

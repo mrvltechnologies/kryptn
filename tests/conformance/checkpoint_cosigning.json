@@ -1,0 +1,1062 @@
+{
+ "suite": "checkpoint_cosigning",
+ "kind": "checkpoint",
+ "description": "Cosigner policy, checkpoint cosigning/acceptance, fork and rollback refusal, inclusion promises",
+ "encoding_caveat": "TEMPORARY-ENCODING CAVEAT: these vectors describe scenarios symbolically (keys by label, capabilities by field values); they contain no wire bytes. The behaviours pinned are those of the current stand-in encoding (enc.rs) and hash-chain log (log.rs) and WILL be revised when the provisional deterministic CBOR/COSE encoding and C2SP/RFC 9162 proofs replace them after specialist review. Passing them is not a security claim.",
+ "vectors": [
+  {
+   "id": "LOG-P01",
+   "desc": "policy arithmetic accepted cases",
+   "polarity": "positive",
+   "steps": [
+    {
+     "op": "policy",
+     "n": 3,
+     "k": 2,
+     "f": 0,
+     "expect": "ok"
+    },
+    {
+     "op": "policy",
+     "n": 4,
+     "k": 3,
+     "f": 1,
+     "expect": "ok"
+    },
+    {
+     "op": "policy",
+     "n": 3,
+     "k": 3,
+     "f": 2,
+     "expect": "ok"
+    },
+    {
+     "op": "policy",
+     "n": 1,
+     "k": 1,
+     "f": 0,
+     "expect": "ok"
+    },
+    {
+     "op": "policy",
+     "n": 5,
+     "k": 5,
+     "f": 4,
+     "expect": "ok"
+    }
+   ]
+  },
+  {
+   "id": "LOG-N01",
+   "desc": "policy 2K-N must exceed f (equality refused)",
+   "polarity": "negative",
+   "steps": [
+    {
+     "op": "policy",
+     "n": 3,
+     "k": 2,
+     "f": 1,
+     "expect": "UnsoundPolicy"
+    },
+    {
+     "op": "policy",
+     "n": 4,
+     "k": 3,
+     "f": 2,
+     "expect": "UnsoundPolicy"
+    }
+   ]
+  },
+  {
+   "id": "LOG-N02",
+   "desc": "policy K=1 of N>1 refused (2K-N<=f)",
+   "polarity": "negative",
+   "steps": [
+    {
+     "op": "policy",
+     "n": 3,
+     "k": 1,
+     "f": 0,
+     "expect": "UnsoundPolicy"
+    },
+    {
+     "op": "policy",
+     "n": 2,
+     "k": 1,
+     "f": 0,
+     "expect": "UnsoundPolicy"
+    }
+   ]
+  },
+  {
+   "id": "LOG-N03",
+   "desc": "policy k out of range",
+   "polarity": "negative",
+   "steps": [
+    {
+     "op": "policy",
+     "n": 3,
+     "k": 4,
+     "f": 0,
+     "expect": "UnsoundPolicy"
+    },
+    {
+     "op": "policy",
+     "n": 3,
+     "k": 0,
+     "f": 0,
+     "expect": "UnsoundPolicy"
+    }
+   ]
+  },
+  {
+   "id": "LOG-P02",
+   "desc": "3 of 3 cosignatures accepted",
+   "polarity": "positive",
+   "policy": {
+    "cosigners": [
+     "c0",
+     "c1",
+     "c2"
+    ],
+    "k": 3,
+    "f": 2
+   },
+   "steps": [
+    {
+     "op": "cosign",
+     "cosigner": "c0",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "time": 1,
+     "expect": "ok"
+    },
+    {
+     "op": "cosign",
+     "cosigner": "c1",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "time": 1,
+     "expect": "ok"
+    },
+    {
+     "op": "cosign",
+     "cosigner": "c2",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "time": 1,
+     "expect": "ok"
+    },
+    {
+     "op": "accept",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "signers": [
+      "c0",
+      "c1",
+      "c2"
+     ],
+     "time": 1,
+     "expect": "ok"
+    }
+   ]
+  },
+  {
+   "id": "LOG-P03",
+   "desc": "consistent extension is cosigned and accepted",
+   "polarity": "positive",
+   "policy": {
+    "cosigners": [
+     "c0",
+     "c1",
+     "c2"
+    ],
+    "k": 3,
+    "f": 2
+   },
+   "steps": [
+    {
+     "op": "cosign",
+     "cosigner": "c0",
+     "entries": [
+      "a",
+      "b"
+     ],
+     "time": 1,
+     "expect": "ok"
+    },
+    {
+     "op": "cosign",
+     "cosigner": "c1",
+     "entries": [
+      "a",
+      "b"
+     ],
+     "time": 1,
+     "expect": "ok"
+    },
+    {
+     "op": "cosign",
+     "cosigner": "c2",
+     "entries": [
+      "a",
+      "b"
+     ],
+     "time": 1,
+     "expect": "ok"
+    },
+    {
+     "op": "accept",
+     "entries": [
+      "a",
+      "b"
+     ],
+     "signers": [
+      "c0",
+      "c1",
+      "c2"
+     ],
+     "time": 1,
+     "expect": "ok"
+    },
+    {
+     "op": "cosign",
+     "cosigner": "c0",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "time": 2,
+     "expect": "ok"
+    },
+    {
+     "op": "cosign",
+     "cosigner": "c1",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "time": 2,
+     "expect": "ok"
+    },
+    {
+     "op": "cosign",
+     "cosigner": "c2",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "time": 2,
+     "expect": "ok"
+    },
+    {
+     "op": "accept",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "signers": [
+      "c0",
+      "c1",
+      "c2"
+     ],
+     "time": 2,
+     "expect": "ok"
+    }
+   ]
+  },
+  {
+   "id": "LOG-N04",
+   "desc": "fewer than K cosignatures",
+   "polarity": "negative",
+   "policy": {
+    "cosigners": [
+     "c0",
+     "c1",
+     "c2"
+    ],
+    "k": 3,
+    "f": 2
+   },
+   "steps": [
+    {
+     "op": "cosign",
+     "cosigner": "c0",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "time": 1,
+     "expect": "ok"
+    },
+    {
+     "op": "cosign",
+     "cosigner": "c1",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "time": 1,
+     "expect": "ok"
+    },
+    {
+     "op": "accept",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "signers": [
+      "c0",
+      "c1"
+     ],
+     "time": 1,
+     "expect": "CheckpointNotAccepted"
+    }
+   ]
+  },
+  {
+   "id": "LOG-N05",
+   "desc": "cosigner refuses a forked history of the same size",
+   "polarity": "negative",
+   "policy": {
+    "cosigners": [
+     "c0",
+     "c1",
+     "c2"
+    ],
+    "k": 3,
+    "f": 2
+   },
+   "steps": [
+    {
+     "op": "cosign",
+     "cosigner": "c0",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "time": 1,
+     "expect": "ok"
+    },
+    {
+     "op": "cosign",
+     "cosigner": "c0",
+     "entries": [
+      "x",
+      "y",
+      "z"
+     ],
+     "time": 2,
+     "expect": "NotAnExtension"
+    }
+   ]
+  },
+  {
+   "id": "LOG-N06",
+   "desc": "cosigner refuses a rollback to a shorter log",
+   "polarity": "negative",
+   "policy": {
+    "cosigners": [
+     "c0",
+     "c1",
+     "c2"
+    ],
+    "k": 3,
+    "f": 2
+   },
+   "steps": [
+    {
+     "op": "cosign",
+     "cosigner": "c0",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "time": 1,
+     "expect": "ok"
+    },
+    {
+     "op": "cosign",
+     "cosigner": "c0",
+     "entries": [
+      "a",
+      "b"
+     ],
+     "time": 2,
+     "expect": "RollbackDetected"
+    }
+   ]
+  },
+  {
+   "id": "LOG-N07",
+   "desc": "cosigner refuses when entries do not realise the checkpoint",
+   "polarity": "negative",
+   "policy": {
+    "cosigners": [
+     "c0",
+     "c1",
+     "c2"
+    ],
+    "k": 3,
+    "f": 2
+   },
+   "steps": [
+    {
+     "op": "cosign",
+     "cosigner": "c0",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "time": 1,
+     "expect": "CheckpointNotAccepted",
+     "claim_entries": [
+      "a",
+      "b",
+      "d"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "LOG-N08",
+   "desc": "cosigner refuses a size mismatch",
+   "polarity": "negative",
+   "policy": {
+    "cosigners": [
+     "c0",
+     "c1",
+     "c2"
+    ],
+    "k": 3,
+    "f": 2
+   },
+   "steps": [
+    {
+     "op": "cosign",
+     "cosigner": "c0",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "time": 1,
+     "expect": "CheckpointNotAccepted",
+     "claim_entries": [
+      "a",
+      "b"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "LOG-N09",
+   "desc": "verifier refuses rollback even with K valid cosignatures from reset cosigners",
+   "polarity": "negative",
+   "policy": {
+    "cosigners": [
+     "c0",
+     "c1",
+     "c2"
+    ],
+    "k": 3,
+    "f": 2
+   },
+   "steps": [
+    {
+     "op": "cosign",
+     "cosigner": "c0",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "time": 1,
+     "expect": "ok"
+    },
+    {
+     "op": "cosign",
+     "cosigner": "c1",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "time": 1,
+     "expect": "ok"
+    },
+    {
+     "op": "cosign",
+     "cosigner": "c2",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "time": 1,
+     "expect": "ok"
+    },
+    {
+     "op": "accept",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "signers": [
+      "c0",
+      "c1",
+      "c2"
+     ],
+     "time": 1,
+     "expect": "ok"
+    },
+    {
+     "op": "cosigner_reset",
+     "cosigner": "c0",
+     "expect": "ok"
+    },
+    {
+     "op": "cosigner_reset",
+     "cosigner": "c1",
+     "expect": "ok"
+    },
+    {
+     "op": "cosigner_reset",
+     "cosigner": "c2",
+     "expect": "ok"
+    },
+    {
+     "op": "cosign",
+     "cosigner": "c0",
+     "entries": [
+      "a",
+      "b"
+     ],
+     "time": 2,
+     "expect": "ok"
+    },
+    {
+     "op": "cosign",
+     "cosigner": "c1",
+     "entries": [
+      "a",
+      "b"
+     ],
+     "time": 2,
+     "expect": "ok"
+    },
+    {
+     "op": "cosign",
+     "cosigner": "c2",
+     "entries": [
+      "a",
+      "b"
+     ],
+     "time": 2,
+     "expect": "ok"
+    },
+    {
+     "op": "accept",
+     "entries": [
+      "a",
+      "b"
+     ],
+     "signers": [
+      "c0",
+      "c1",
+      "c2"
+     ],
+     "time": 2,
+     "expect": "RollbackDetected"
+    }
+   ]
+  },
+  {
+   "id": "LOG-N10",
+   "desc": "verifier refuses a same-size fork with K valid cosignatures from reset cosigners",
+   "polarity": "negative",
+   "policy": {
+    "cosigners": [
+     "c0",
+     "c1",
+     "c2"
+    ],
+    "k": 3,
+    "f": 2
+   },
+   "steps": [
+    {
+     "op": "cosign",
+     "cosigner": "c0",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "time": 1,
+     "expect": "ok"
+    },
+    {
+     "op": "cosign",
+     "cosigner": "c1",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "time": 1,
+     "expect": "ok"
+    },
+    {
+     "op": "cosign",
+     "cosigner": "c2",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "time": 1,
+     "expect": "ok"
+    },
+    {
+     "op": "accept",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "signers": [
+      "c0",
+      "c1",
+      "c2"
+     ],
+     "time": 1,
+     "expect": "ok"
+    },
+    {
+     "op": "cosigner_reset",
+     "cosigner": "c0",
+     "expect": "ok"
+    },
+    {
+     "op": "cosigner_reset",
+     "cosigner": "c1",
+     "expect": "ok"
+    },
+    {
+     "op": "cosigner_reset",
+     "cosigner": "c2",
+     "expect": "ok"
+    },
+    {
+     "op": "cosign",
+     "cosigner": "c0",
+     "entries": [
+      "x",
+      "y",
+      "z"
+     ],
+     "time": 2,
+     "expect": "ok"
+    },
+    {
+     "op": "cosign",
+     "cosigner": "c1",
+     "entries": [
+      "x",
+      "y",
+      "z"
+     ],
+     "time": 2,
+     "expect": "ok"
+    },
+    {
+     "op": "cosign",
+     "cosigner": "c2",
+     "entries": [
+      "x",
+      "y",
+      "z"
+     ],
+     "time": 2,
+     "expect": "ok"
+    },
+    {
+     "op": "accept",
+     "entries": [
+      "x",
+      "y",
+      "z"
+     ],
+     "signers": [
+      "c0",
+      "c1",
+      "c2"
+     ],
+     "time": 2,
+     "expect": "NotAnExtension"
+    }
+   ]
+  },
+  {
+   "id": "LOG-N11",
+   "desc": "unlisted cosigner does not count towards K",
+   "polarity": "negative",
+   "policy": {
+    "cosigners": [
+     "c0",
+     "c1",
+     "c2"
+    ],
+    "k": 2,
+    "f": 0
+   },
+   "steps": [
+    {
+     "op": "cosign",
+     "cosigner": "c0",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "time": 1,
+     "expect": "ok"
+    },
+    {
+     "op": "cosign",
+     "cosigner": "rogue",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "time": 1,
+     "expect": "ok"
+    },
+    {
+     "op": "accept",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "signers": [
+      "c0",
+      "rogue"
+     ],
+     "time": 1,
+     "expect": "CheckpointNotAccepted"
+    }
+   ]
+  },
+  {
+   "id": "LOG-N12",
+   "desc": "the same cosigner twice counts once",
+   "polarity": "negative",
+   "policy": {
+    "cosigners": [
+     "c0",
+     "c1",
+     "c2"
+    ],
+    "k": 2,
+    "f": 0
+   },
+   "steps": [
+    {
+     "op": "cosign",
+     "cosigner": "c0",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "time": 1,
+     "expect": "ok"
+    },
+    {
+     "op": "accept",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "signers": [
+      "c0",
+      "c0"
+     ],
+     "time": 1,
+     "expect": "CheckpointNotAccepted"
+    }
+   ]
+  },
+  {
+   "id": "LOG-N13",
+   "desc": "cosignature over a different checkpoint (other time) does not count",
+   "polarity": "negative",
+   "policy": {
+    "cosigners": [
+     "c0",
+     "c1",
+     "c2"
+    ],
+    "k": 2,
+    "f": 0
+   },
+   "steps": [
+    {
+     "op": "cosign",
+     "cosigner": "c1",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "time": 1,
+     "expect": "ok"
+    },
+    {
+     "op": "cosign",
+     "cosigner": "c0",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "time": 2,
+     "expect": "ok"
+    },
+    {
+     "op": "accept",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "signers": [
+      "c0",
+      "c1"
+     ],
+     "time": 2,
+     "expect": "CheckpointNotAccepted"
+    }
+   ]
+  },
+  {
+   "id": "LOG-P04",
+   "desc": "K=2 of 3 with f=0 accepted",
+   "polarity": "positive",
+   "policy": {
+    "cosigners": [
+     "c0",
+     "c1",
+     "c2"
+    ],
+    "k": 2,
+    "f": 0
+   },
+   "steps": [
+    {
+     "op": "cosign",
+     "cosigner": "c0",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "time": 1,
+     "expect": "ok"
+    },
+    {
+     "op": "cosign",
+     "cosigner": "c2",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "time": 1,
+     "expect": "ok"
+    },
+    {
+     "op": "accept",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "signers": [
+      "c0",
+      "c2"
+     ],
+     "time": 1,
+     "expect": "ok"
+    }
+   ]
+  },
+  {
+   "id": "LOG-N14",
+   "desc": "unsound policy (K=1) refuses acceptance outright",
+   "polarity": "negative",
+   "policy": {
+    "cosigners": [
+     "c0",
+     "c1",
+     "c2"
+    ],
+    "k": 1,
+    "f": 0
+   },
+   "steps": [
+    {
+     "op": "cosign",
+     "cosigner": "c0",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "time": 1,
+     "expect": "ok"
+    },
+    {
+     "op": "accept",
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "signers": [
+      "c0"
+     ],
+     "time": 1,
+     "expect": "UnsoundPolicy"
+    }
+   ]
+  },
+  {
+   "id": "PRM-P01",
+   "desc": "promised entry present in accepted checkpoint",
+   "polarity": "positive",
+   "steps": [
+    {
+     "op": "promise",
+     "entry": "a",
+     "deadline": 10,
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "cp_time": 11,
+     "expect": "Included"
+    }
+   ]
+  },
+  {
+   "id": "PRM-P02",
+   "desc": "missing entry before the deadline is undetermined",
+   "polarity": "positive",
+   "steps": [
+    {
+     "op": "promise",
+     "entry": "zz",
+     "deadline": 10,
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "cp_time": 10,
+     "expect": "Undetermined"
+    }
+   ]
+  },
+  {
+   "id": "PRM-N01",
+   "desc": "missing entry after the deadline is evidence of omission",
+   "polarity": "negative",
+   "steps": [
+    {
+     "op": "promise",
+     "entry": "zz",
+     "deadline": 10,
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "cp_time": 11,
+     "expect": "Omitted"
+    }
+   ]
+  },
+  {
+   "id": "PRM-N02",
+   "desc": "tampered promise deadline",
+   "polarity": "negative",
+   "steps": [
+    {
+     "op": "promise",
+     "entry": "zz",
+     "deadline": 10,
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "cp_time": 11,
+     "tamper_deadline": true,
+     "expect": "BadSignature"
+    }
+   ]
+  },
+  {
+   "id": "PRM-N03",
+   "desc": "entries that do not hash to the accepted checkpoint",
+   "polarity": "negative",
+   "steps": [
+    {
+     "op": "promise",
+     "entry": "a",
+     "deadline": 10,
+     "entries": [
+      "a",
+      "b",
+      "c"
+     ],
+     "check_entries": [
+      "a",
+      "b"
+     ],
+     "cp_time": 11,
+     "expect": "Malformed"
+    }
+   ]
+  }
+ ]
+}

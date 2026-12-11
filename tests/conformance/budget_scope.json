@@ -1,0 +1,509 @@
+{
+ "suite": "budget_scope",
+ "kind": "resource",
+ "description": "Atomic budget charging at every link, scope checks, audience and policy version",
+ "encoding_caveat": "TEMPORARY-ENCODING CAVEAT: these vectors describe scenarios symbolically (keys by label, capabilities by field values); they contain no wire bytes. The behaviours pinned are those of the current stand-in encoding (enc.rs) and hash-chain log (log.rs) and WILL be revised when the provisional deterministic CBOR/COSE encoding and C2SP/RFC 9162 proofs replace them after specialist review. Passing them is not a security claim.",
+ "vectors": [
+  {
+   "id": "BUD-P01",
+   "desc": "spend exactly the leaf budget in three steps",
+   "polarity": "positive",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "pay",
+      "read",
+      "write"
+     ],
+     "prefix": "acct/",
+     "budget": 100,
+     "not_after": 1000
+    },
+    {
+     "issuer": "alice",
+     "subject": "bot",
+     "ops": [
+      "pay",
+      "read"
+     ],
+     "prefix": "acct/7/",
+     "budget": 30,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/7/x",
+      "amount": 10,
+      "nonce": 1
+     },
+     "expect": "ok",
+     "spent_after": [
+      [
+       1,
+       10
+      ],
+      [
+       0,
+       10
+      ]
+     ]
+    },
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/7/x",
+      "amount": 10,
+      "nonce": 2
+     },
+     "expect": "ok",
+     "spent_after": [
+      [
+       1,
+       20
+      ],
+      [
+       0,
+       20
+      ]
+     ]
+    },
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/7/x",
+      "amount": 10,
+      "nonce": 3
+     },
+     "expect": "ok",
+     "spent_after": [
+      [
+       1,
+       30
+      ],
+      [
+       0,
+       30
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "BUD-N01",
+   "desc": "fourth spend exceeds leaf budget; no partial charge",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "pay",
+      "read",
+      "write"
+     ],
+     "prefix": "acct/",
+     "budget": 100,
+     "not_after": 1000
+    },
+    {
+     "issuer": "alice",
+     "subject": "bot",
+     "ops": [
+      "pay",
+      "read"
+     ],
+     "prefix": "acct/7/",
+     "budget": 30,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/7/x",
+      "amount": 10,
+      "nonce": 1
+     },
+     "expect": "ok"
+    },
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/7/x",
+      "amount": 10,
+      "nonce": 2
+     },
+     "expect": "ok"
+    },
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/7/x",
+      "amount": 10,
+      "nonce": 3
+     },
+     "expect": "ok"
+    },
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/7/x",
+      "amount": 1,
+      "nonce": 4
+     },
+     "expect": "BudgetExceeded",
+     "spent_after": [
+      [
+       1,
+       30
+      ],
+      [
+       0,
+       30
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "BUD-N02",
+   "desc": "single request larger than the budget",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "pay",
+      "read",
+      "write"
+     ],
+     "prefix": "acct/",
+     "budget": 100,
+     "not_after": 1000
+    },
+    {
+     "issuer": "alice",
+     "subject": "bot",
+     "ops": [
+      "pay",
+      "read"
+     ],
+     "prefix": "acct/7/",
+     "budget": 30,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/7/x",
+      "amount": 31,
+      "nonce": 1
+     },
+     "expect": "BudgetExceeded",
+     "spent_after": [
+      [
+       1,
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "BUD-N03",
+   "desc": "parent budget is shared by sibling leaves and charged at every link",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 20,
+     "not_after": 500
+    },
+    {
+     "issuer": "alice",
+     "subject": "b1",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 15,
+     "not_after": 400
+    },
+    {
+     "issuer": "alice",
+     "subject": "b2",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 15,
+     "not_after": 400,
+     "parent": 0
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 12,
+      "nonce": 1
+     },
+     "expect": "ok",
+     "use_chain": [
+      0,
+      1
+     ]
+    },
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 12,
+      "nonce": 2
+     },
+     "expect": "BudgetExceeded",
+     "use_chain": [
+      0,
+      2
+     ],
+     "spent_after": [
+      [
+       0,
+       12
+      ],
+      [
+       1,
+       12
+      ],
+      [
+       2,
+       0
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "BUD-N04",
+   "desc": "zero-amount request",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "pay",
+      "read",
+      "write"
+     ],
+     "prefix": "acct/",
+     "budget": 100,
+     "not_after": 1000
+    },
+    {
+     "issuer": "alice",
+     "subject": "bot",
+     "ops": [
+      "pay",
+      "read"
+     ],
+     "prefix": "acct/7/",
+     "budget": 30,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/7/x",
+      "amount": 0,
+      "nonce": 1
+     },
+     "expect": "OutOfScope"
+    }
+   ]
+  },
+  {
+   "id": "BUD-N05",
+   "desc": "operation not granted to the leaf",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "pay",
+      "read",
+      "write"
+     ],
+     "prefix": "acct/",
+     "budget": 100,
+     "not_after": 1000
+    },
+    {
+     "issuer": "alice",
+     "subject": "bot",
+     "ops": [
+      "pay",
+      "read"
+     ],
+     "prefix": "acct/7/",
+     "budget": 30,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "write",
+      "resource": "acct/7/x",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "OutOfScope"
+    }
+   ]
+  },
+  {
+   "id": "BUD-N06",
+   "desc": "resource outside the leaf prefix",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "pay",
+      "read",
+      "write"
+     ],
+     "prefix": "acct/",
+     "budget": 100,
+     "not_after": 1000
+    },
+    {
+     "issuer": "alice",
+     "subject": "bot",
+     "ops": [
+      "pay",
+      "read"
+     ],
+     "prefix": "acct/7/",
+     "budget": 30,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/8/x",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "OutOfScope"
+    }
+   ]
+  },
+  {
+   "id": "BUD-N07",
+   "desc": "wrong audience",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "pay",
+      "read",
+      "write"
+     ],
+     "prefix": "acct/",
+     "budget": 100,
+     "not_after": 1000
+    },
+    {
+     "issuer": "alice",
+     "subject": "bot",
+     "ops": [
+      "pay",
+      "read"
+     ],
+     "prefix": "acct/7/",
+     "budget": 30,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/7/x",
+      "amount": 1,
+      "nonce": 1,
+      "audience": "resource-B"
+     },
+     "expect": "WrongAudience"
+    }
+   ]
+  },
+  {
+   "id": "BUD-N08",
+   "desc": "wrong policy version",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "pay",
+      "read",
+      "write"
+     ],
+     "prefix": "acct/",
+     "budget": 100,
+     "not_after": 1000
+    },
+    {
+     "issuer": "alice",
+     "subject": "bot",
+     "ops": [
+      "pay",
+      "read"
+     ],
+     "prefix": "acct/7/",
+     "budget": 30,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/7/x",
+      "amount": 1,
+      "nonce": 1,
+      "policy_version": 2
+     },
+     "expect": "WrongPolicyVersion"
+    }
+   ]
+  }
+ ]
+}

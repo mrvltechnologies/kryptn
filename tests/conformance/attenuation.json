@@ -1,0 +1,570 @@
+{
+ "suite": "attenuation",
+ "kind": "resource",
+ "description": "Capability attenuation and chain structure",
+ "encoding_caveat": "TEMPORARY-ENCODING CAVEAT: these vectors describe scenarios symbolically (keys by label, capabilities by field values); they contain no wire bytes. The behaviours pinned are those of the current stand-in encoding (enc.rs) and hash-chain log (log.rs) and WILL be revised when the provisional deterministic CBOR/COSE encoding and C2SP/RFC 9162 proofs replace them after specialist review. Passing them is not a security claim.",
+ "vectors": [
+  {
+   "id": "ATT-P01",
+   "desc": "attenuated two-link chain is accepted",
+   "polarity": "positive",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "pay",
+      "read",
+      "write"
+     ],
+     "prefix": "acct/",
+     "budget": 100,
+     "not_after": 1000
+    },
+    {
+     "issuer": "alice",
+     "subject": "bot",
+     "ops": [
+      "pay",
+      "read"
+     ],
+     "prefix": "acct/7/",
+     "budget": 30,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/7/x",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "ok"
+    }
+   ]
+  },
+  {
+   "id": "ATT-P02",
+   "desc": "child equal to parent in every limit is accepted",
+   "polarity": "positive",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 500
+    },
+    {
+     "issuer": "alice",
+     "subject": "bot",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "ok"
+    }
+   ]
+  },
+  {
+   "id": "ATT-N01",
+   "desc": "child budget larger than parent",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 500
+    },
+    {
+     "issuer": "alice",
+     "subject": "bot",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 11,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "NotAttenuated"
+    }
+   ]
+  },
+  {
+   "id": "ATT-N02",
+   "desc": "child expiry later than parent",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 500
+    },
+    {
+     "issuer": "alice",
+     "subject": "bot",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 501
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "NotAttenuated"
+    }
+   ]
+  },
+  {
+   "id": "ATT-N03",
+   "desc": "child adds an operation the parent lacks",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 500
+    },
+    {
+     "issuer": "alice",
+     "subject": "bot",
+     "ops": [
+      "read",
+      "write"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "NotAttenuated"
+    }
+   ]
+  },
+  {
+   "id": "ATT-N04",
+   "desc": "child resource prefix wider than parent",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/7/",
+     "budget": 10,
+     "not_after": 500
+    },
+    {
+     "issuer": "alice",
+     "subject": "bot",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/7/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "NotAttenuated"
+    }
+   ]
+  },
+  {
+   "id": "ATT-N05",
+   "desc": "executor flag dropped on re-delegation",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "ex",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 500,
+     "executor": true
+    },
+    {
+     "issuer": "ex",
+     "subject": "bot",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "NotAttenuated"
+    }
+   ]
+  },
+  {
+   "id": "ATT-N06",
+   "desc": "pooling across chains: link claims a parent that is a different capability",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 100,
+     "not_after": 500
+    },
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 5,
+     "not_after": 500,
+     "serial": 9,
+     "parent": "none"
+    },
+    {
+     "issuer": "alice",
+     "subject": "bot",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 50,
+     "not_after": 500,
+     "parent": 0
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "BrokenChain",
+     "use_chain": [
+      1,
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ATT-N07",
+   "desc": "link issuer is not the previous link's subject",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 500
+    },
+    {
+     "issuer": "mallory",
+     "subject": "bot",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "BrokenChain",
+     "requester": "bot"
+    }
+   ]
+  },
+  {
+   "id": "ATT-N08",
+   "desc": "chain root is not the trusted root",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "mallory",
+     "subject": "alice",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "UntrustedRoot"
+    }
+   ]
+  },
+  {
+   "id": "ATT-N09",
+   "desc": "depth limit exceeded (5 links, limit 4)",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "k0",
+     "ops": [
+      "read"
+     ],
+     "prefix": "a/",
+     "budget": 9,
+     "not_after": 500
+    },
+    {
+     "issuer": "k0",
+     "subject": "k1",
+     "ops": [
+      "read"
+     ],
+     "prefix": "a/",
+     "budget": 9,
+     "not_after": 500
+    },
+    {
+     "issuer": "k1",
+     "subject": "k2",
+     "ops": [
+      "read"
+     ],
+     "prefix": "a/",
+     "budget": 9,
+     "not_after": 500
+    },
+    {
+     "issuer": "k2",
+     "subject": "k3",
+     "ops": [
+      "read"
+     ],
+     "prefix": "a/",
+     "budget": 9,
+     "not_after": 500
+    },
+    {
+     "issuer": "k3",
+     "subject": "k4",
+     "ops": [
+      "read"
+     ],
+     "prefix": "a/",
+     "budget": 9,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "a/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "DepthExceeded"
+    }
+   ]
+  },
+  {
+   "id": "ATT-N10",
+   "desc": "root link claims a parent",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 500,
+     "parent": "fake"
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "UntrustedRoot"
+    }
+   ]
+  },
+  {
+   "id": "ATT-N11",
+   "desc": "empty chain",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "BrokenChain",
+     "use_chain": [],
+     "requester": "alice"
+    }
+   ]
+  },
+  {
+   "id": "ATT-N12",
+   "desc": "request signed by someone other than the leaf subject",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "pay",
+      "read",
+      "write"
+     ],
+     "prefix": "acct/",
+     "budget": 100,
+     "not_after": 1000
+    },
+    {
+     "issuer": "alice",
+     "subject": "bot",
+     "ops": [
+      "pay",
+      "read"
+     ],
+     "prefix": "acct/7/",
+     "budget": 30,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/7/x",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "BadSignature",
+     "requester": "mallory"
+    }
+   ]
+  }
+ ]
+}

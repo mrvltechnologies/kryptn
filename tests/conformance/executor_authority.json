@@ -1,0 +1,323 @@
+{
+ "suite": "executor_authority",
+ "kind": "resource",
+ "description": "Executors never hold or exercise authority operations",
+ "encoding_caveat": "TEMPORARY-ENCODING CAVEAT: these vectors describe scenarios symbolically (keys by label, capabilities by field values); they contain no wire bytes. The behaviours pinned are those of the current stand-in encoding (enc.rs) and hash-chain log (log.rs) and WILL be revised when the provisional deterministic CBOR/COSE encoding and C2SP/RFC 9162 proofs replace them after specialist review. Passing them is not a security claim.",
+ "vectors": [
+  {
+   "id": "EXE-P01",
+   "desc": "executor exercising a non-authority operation within its scope",
+   "polarity": "positive",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "ex",
+     "ops": [
+      "pay"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 500,
+     "executor": true
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "pay",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "ok",
+     "approvals": [
+      "w0",
+      "w1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "EXE-P02",
+   "desc": "non-executor holder may use an authority operation it was granted",
+   "polarity": "positive",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "delegate",
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "delegate",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "ok"
+    }
+   ]
+  },
+  {
+   "id": "EXE-P03",
+   "desc": "executor delegating to a further executor keeps the flag",
+   "polarity": "positive",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "ex",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 500,
+     "executor": true
+    },
+    {
+     "issuer": "ex",
+     "subject": "ex2",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 5,
+     "not_after": 400,
+     "executor": true
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "ok"
+    }
+   ]
+  },
+  {
+   "id": "EXE-N01",
+   "desc": "root-issued single-link executor holding an authority operation uses it",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "ex",
+     "ops": [
+      "delegate",
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 500,
+     "executor": true
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "delegate",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "AuthorityOpForbiddenToExecutor"
+    }
+   ]
+  },
+  {
+   "id": "EXE-N02",
+   "desc": "executor child carrying an authority operation (leaf)",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "delegate",
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 500
+    },
+    {
+     "issuer": "alice",
+     "subject": "ex",
+     "ops": [
+      "delegate"
+     ],
+     "prefix": "acct/",
+     "budget": 5,
+     "not_after": 400,
+     "executor": true
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "delegate",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "AuthorityOpForbiddenToExecutor"
+    }
+   ]
+  },
+  {
+   "id": "EXE-N03",
+   "desc": "executor child carrying an authority operation (non-leaf), clean leaf",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "delegate",
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 500
+    },
+    {
+     "issuer": "alice",
+     "subject": "ex",
+     "ops": [
+      "delegate",
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 5,
+     "not_after": 400,
+     "executor": true
+    },
+    {
+     "issuer": "ex",
+     "subject": "leaf",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 2,
+     "not_after": 300,
+     "executor": true
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "AuthorityOpForbiddenToExecutor"
+    }
+   ]
+  },
+  {
+   "id": "EXE-N04",
+   "desc": "each authority operation is refused for an executor",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "ex",
+     "ops": [
+      "revoke",
+      "recover",
+      "rotate-root",
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 500,
+     "executor": true
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "recover",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "AuthorityOpForbiddenToExecutor"
+    },
+    {
+     "intent": {
+      "op": "revoke",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 2
+     },
+     "expect": "AuthorityOpForbiddenToExecutor"
+    },
+    {
+     "intent": {
+      "op": "rotate-root",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 3
+     },
+     "expect": "AuthorityOpForbiddenToExecutor"
+    }
+   ]
+  },
+  {
+   "id": "EXE-N05",
+   "desc": "Root-issued executor ancestor contains forbidden authority even with a clean leaf",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "ex",
+     "ops": [
+      "delegate",
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 500,
+     "executor": true
+    },
+    {
+     "issuer": "ex",
+     "subject": "ex2",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 5,
+     "not_after": 400,
+     "executor": true
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "AuthorityOpForbiddenToExecutor"
+    }
+   ]
+  }
+ ]
+}

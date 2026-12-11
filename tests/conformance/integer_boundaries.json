@@ -1,0 +1,170 @@
+{
+ "kind": "resource",
+ "suite": "integer_boundaries",
+ "encoding_caveat": "TEMPORARY scenario encoding; u64 values above 2^53-1 MUST be canonical decimal strings.",
+ "vectors": [
+  {
+   "id": "INT-N01",
+   "desc": "u64 max spent then one more must reject overflow",
+   "polarity": "negative",
+   "config": {
+    "approval_required_ops": []
+   },
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": "18446744073709551615",
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": "18446744073709551615",
+      "nonce": 1
+     },
+     "expect": "ok",
+     "spent_after": [
+      [
+       0,
+       "18446744073709551615"
+      ]
+     ]
+    },
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 2
+     },
+     "expect": "BudgetExceeded",
+     "spent_after": [
+      [
+       0,
+       "18446744073709551615"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "INT-P02",
+   "desc": "exact budget boundary 9007199254740991",
+   "polarity": "positive",
+   "config": {
+    "approval_required_ops": []
+   },
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": "9007199254740991",
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": "9007199254740991",
+      "nonce": 1
+     },
+     "expect": "ok",
+     "spent_after": [
+      [
+       0,
+       "9007199254740991"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "INT-P03",
+   "desc": "exact budget boundary 9007199254740992",
+   "polarity": "positive",
+   "config": {
+    "approval_required_ops": []
+   },
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": "9007199254740992",
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": "9007199254740992",
+      "nonce": 1
+     },
+     "expect": "ok",
+     "spent_after": [
+      [
+       0,
+       "9007199254740992"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "INT-P04",
+   "desc": "exact budget boundary 9007199254740993",
+   "polarity": "positive",
+   "config": {
+    "approval_required_ops": []
+   },
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": "9007199254740993",
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": "9007199254740993",
+      "nonce": 1
+     },
+     "expect": "ok",
+     "spent_after": [
+      [
+       0,
+       "9007199254740993"
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,504 @@
+{
+ "suite": "expiry_freshness",
+ "kind": "resource",
+ "description": "Expiry, anchor freshness, revocation, generation and epoch monotonicity",
+ "encoding_caveat": "TEMPORARY-ENCODING CAVEAT: these vectors describe scenarios symbolically (keys by label, capabilities by field values); they contain no wire bytes. The behaviours pinned are those of the current stand-in encoding (enc.rs) and hash-chain log (log.rs) and WILL be revised when the provisional deterministic CBOR/COSE encoding and C2SP/RFC 9162 proofs replace them after specialist review. Passing them is not a security claim.",
+ "vectors": [
+  {
+   "id": "EXP-P01",
+   "desc": "now equals not_after is still valid",
+   "polarity": "positive",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 60
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "ok",
+     "now": 60,
+     "anchor": {
+      "time": 55
+     }
+    }
+   ]
+  },
+  {
+   "id": "EXP-N01",
+   "desc": "now one past not_after",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 60
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "Expired",
+     "now": 61,
+     "anchor": {
+      "time": 55
+     }
+    }
+   ]
+  },
+  {
+   "id": "EXP-P02",
+   "desc": "anchor age equals staleness bound (100)",
+   "polarity": "positive",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "ok",
+     "now": 140,
+     "anchor": {
+      "time": 40
+     }
+    }
+   ]
+  },
+  {
+   "id": "EXP-N02",
+   "desc": "anchor age one past staleness bound",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "StaleAnchor",
+     "now": 141,
+     "anchor": {
+      "time": 40
+     }
+    }
+   ]
+  },
+  {
+   "id": "EXP-N03",
+   "desc": "future-dated anchor",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "StaleAnchor",
+     "now": 50,
+     "anchor": {
+      "time": 51
+     }
+    }
+   ]
+  },
+  {
+   "id": "EXP-N04",
+   "desc": "capability revoked in the anchor",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "Revoked",
+     "anchor": {
+      "revoked": [
+       0
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "EXP-N05",
+   "desc": "credential generation older than the anchor's",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "StaleGeneration",
+     "anchor": {
+      "generations": {
+       "alice": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "EXP-N06",
+   "desc": "credential generation newer than the anchor's",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 500,
+     "generation": 2
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "StaleGeneration",
+     "anchor": {
+      "generations": {
+       "alice": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "EXP-N07",
+   "desc": "actor absent from anchor has no generation",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "StaleGeneration",
+     "anchor": {
+      "generations": {}
+     }
+    }
+   ]
+  },
+  {
+   "id": "EXP-N08",
+   "desc": "anchor epoch rolls back",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 100,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "ok",
+     "anchor": {
+      "epoch": 5
+     }
+    },
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 2
+     },
+     "expect": "AnchorRollback",
+     "anchor": {
+      "epoch": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "EXP-P03",
+   "desc": "equal anchor epoch is allowed",
+   "polarity": "positive",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 100,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "ok",
+     "anchor": {
+      "epoch": 5
+     }
+    },
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 2
+     },
+     "expect": "ok",
+     "anchor": {
+      "epoch": 5
+     }
+    }
+   ]
+  },
+  {
+   "id": "EXP-N09",
+   "desc": "anchor signed by a key other than the anchor key",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "BadSignature",
+     "anchor": {
+      "signed_by": "other-anchor"
+     }
+    }
+   ]
+  },
+  {
+   "id": "EXP-N11",
+   "desc": "a request denied as revoked at epoch 2 still advances the epoch: an older epoch-1 anchor without the revocation is refused (revocation-epoch rollback)",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 100,
+     "not_after": 500
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "Revoked",
+     "anchor": {
+      "epoch": 2,
+      "revoked": [
+       0
+      ]
+     }
+    },
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 2
+     },
+     "expect": "AnchorRollback",
+     "anchor": {
+      "epoch": 1
+     }
+    }
+   ]
+  },
+  {
+   "id": "EXP-N10",
+   "desc": "expired parent link makes a live child unusable",
+   "polarity": "negative",
+   "chain": [
+    {
+     "issuer": "root",
+     "subject": "alice",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 60
+    },
+    {
+     "issuer": "alice",
+     "subject": "bot",
+     "ops": [
+      "read"
+     ],
+     "prefix": "acct/",
+     "budget": 10,
+     "not_after": 60
+    }
+   ],
+   "steps": [
+    {
+     "intent": {
+      "op": "read",
+      "resource": "acct/1",
+      "amount": 1,
+      "nonce": 1
+     },
+     "expect": "Expired",
+     "now": 61,
+     "anchor": {
+      "time": 55
+     }
+    }
+   ]
+  }
+ ]
+}

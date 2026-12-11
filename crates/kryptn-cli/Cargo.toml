@@ -1,0 +1,16 @@
+[package]
+name = "kryptn-cli"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+keywords.workspace = true
+categories.workspace = true
+description = "KRYPTN experimental synthetic demonstrations and conformance runner"
+
+[dependencies]
+kryptn-core = { path = "../kryptn-core", version = "=0.1.0-alpha.1" }
+kryptn-sdk = { path = "../kryptn-sdk", version = "=0.1.0-alpha.1" }
